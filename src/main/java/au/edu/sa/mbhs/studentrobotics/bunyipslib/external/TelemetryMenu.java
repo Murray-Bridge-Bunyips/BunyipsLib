@@ -490,7 +490,7 @@ public class TelemetryMenu {
             if (customTrue != null && customFalse != null) {
                 valStr = val ? customTrue : customFalse;
             } else {
-                valStr = val ? "true" : "false";
+                valStr = Boolean.toString(val);
             }
 
             return String.format("%s: <font color='#e37c07' face=monospace>%s</font>", name, valStr);

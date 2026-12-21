@@ -16,7 +16,7 @@ import java.util.function.Predicate
  * @author Lucas Bubner, 2024
  * @since 6.1.0
  */
-class DynamicTask() : Task() {
+class DynamicTask : Task() {
     private var init = {}
     private var loop = {}
     private var until = { false }

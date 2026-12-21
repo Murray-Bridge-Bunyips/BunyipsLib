@@ -84,7 +84,7 @@ public final class Text {
     public static String removeHtml(@NonNull String htmlString) {
         return htmlString
                 .replaceAll("<.*?>", "")
-                .replaceAll("&nbsp;", " ");
+                .replace("&nbsp;", " ");
     }
 
     /**
