@@ -532,8 +532,8 @@ public final class HardwareTester extends LinearOpMode {
                                 y.accept(a ? GoBildaPinpointDriver.EncoderDirection.REVERSED : GoBildaPinpointDriver.EncoderDirection.FORWARD);
                                 return y.get();
                             }).withColours("yellow", "white");
-                    x.bind(o -> pinpoint.setEncoderDirections(o, y.get()));
-                    y.bind(o -> pinpoint.setEncoderDirections(x.get(), o));
+                    x.bind((s, o) -> pinpoint.setEncoderDirections(o, y.get()));
+                    y.bind((s, o) -> pinpoint.setEncoderDirections(x.get(), o));
                     TelemetryMenu.StaticClickableOption reset = new TelemetryMenu.StaticClickableOption("Reset Pose and IMU") {
                         @Override
                         protected void onClick() {

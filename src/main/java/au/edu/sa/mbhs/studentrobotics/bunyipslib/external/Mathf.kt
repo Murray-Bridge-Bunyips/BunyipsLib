@@ -1,8 +1,5 @@
 package au.edu.sa.mbhs.studentrobotics.bunyipslib.external
 
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.Mathf.gamma
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.Mathf.lerp
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.Mathf.moveTowards
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Angle
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Measure
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Time

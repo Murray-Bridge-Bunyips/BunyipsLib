@@ -64,6 +64,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.util.Threads;
  */
 public class IMUEx implements IMU, LazyImu, Runnable {
     private final IMU imu;
+    private final Periodic executor = new Periodic(Milliseconds.zero(), this::internalUpdate);
     /**
      * Last read yaw (heading) of the IMU with the yaw offset.
      * The domain of this value is controlled by the currently set by the {@link YawDomain} (see {@link #setYawDomain}).
@@ -123,7 +124,6 @@ public class IMUEx implements IMU, LazyImu, Runnable {
     private double yawDeltaMultiplier = 1;
     private double angleSumDeg;
     private double lastYawDeg;
-    private final Periodic executor = new Periodic(Milliseconds.zero(), this::internalUpdate);
 
     /**
      * Wrap a new IMUEx that will initialise the given {@link IMU} object when a read is required.

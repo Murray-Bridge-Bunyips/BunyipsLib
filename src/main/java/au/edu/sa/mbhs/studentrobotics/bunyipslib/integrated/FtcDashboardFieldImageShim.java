@@ -10,7 +10,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.annotations.Hook;
 /**
  * Shim class to replace the outdated image on FtcDashboard with the current game field.
  * This is done as the current field image is usually outdated.
- * 
+ *
  * @author Lucas Bubner, 2026
  * @since 8.2.0
  */

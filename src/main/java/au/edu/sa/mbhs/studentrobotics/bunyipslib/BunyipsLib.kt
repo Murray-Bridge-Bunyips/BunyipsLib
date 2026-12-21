@@ -2,8 +2,6 @@ package au.edu.sa.mbhs.studentrobotics.bunyipslib
 
 import android.content.Context
 import android.widget.Toast
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.BunyipsLib.opMode
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.BunyipsLib.opModeManager
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.annotations.Hook
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.annotations.PreselectBehaviour
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.integrated.HardwareTester
@@ -27,7 +25,7 @@ import dev.frozenmilk.sinister.Scanner
 import dev.frozenmilk.sinister.isStatic
 import dev.frozenmilk.sinister.sdk.apphooks.AppHookScanner
 import dev.frozenmilk.sinister.sdk.apphooks.OnCreateEventLoop
-import dev.frozenmilk.sinister.sdk.opmodes.TeleopAutonomousOpModeScanner
+import dev.frozenmilk.sinister.sdk.opmodes.AnnotatedOpModeScanner
 import dev.frozenmilk.sinister.targeting.FocusedSearch
 import dev.frozenmilk.sinister.targeting.SearchTarget
 import dev.frozenmilk.util.cell.LateInitCell
@@ -289,7 +287,7 @@ object BunyipsLib {
             val preselectBehaviour: PreselectBehaviour
         )
 
-        override val loadAdjacencyRule = dependsOn(TeleopAutonomousOpModeScanner)
+        override val loadAdjacencyRule = dependsOn(AnnotatedOpModeScanner)
         override val targets = StandardSearch()
         override fun scan(cls: Class<*>, registrationHelper: RegistrationHelper) {
             // We leave verifying if the OpMode itself is valid to the appropriate scanners for them, we assume it's correct
@@ -307,12 +305,12 @@ object BunyipsLib {
     // The Hardware OpMode for FTC Dashboard v0.5.0 and greater is superseded by the BunyipsLib Hardware Tester.
     // This scanner removes the OpMode from the list and ensures it does not pollute the namespace.
     private object HideHardwareOpMode : Scanner {
-        override val loadAdjacencyRule = dependedOn(TeleopAutonomousOpModeScanner)
-        override val unloadAdjacencyRule = dependedOn(TeleopAutonomousOpModeScanner)
+        override val loadAdjacencyRule = dependedOn(AnnotatedOpModeScanner)
+        override val unloadAdjacencyRule = dependedOn(AnnotatedOpModeScanner)
         override val targets = SearchTarget(SearchTarget.Inclusion.INCLUDE)
 
         override fun beforeScan(loader: ClassLoader) {
-            TeleopAutonomousOpModeScanner.targets.exclude("com.acmerobotics.dashboard.hardware")
+            AnnotatedOpModeScanner.targets.exclude("com.acmerobotics.dashboard.hardware")
         }
 
         override fun scan(loader: ClassLoader, cls: Class<*>) {
