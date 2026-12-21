@@ -1,5 +1,7 @@
 // BunyipsLib Gradle configuration
 
+import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
+
 plugins {
     id 'com.android.library' apply false
     id 'org.jetbrains.dokka'
@@ -87,8 +89,8 @@ dokka {
         moduleName.set("BunyipsLib")
         jdkVersion.set(8)
         documentedVisibilities.set([
-                DokkaVisibility.PUBLIC,
-                DokkaVisibility.PROTECTED,
+                VisibilityModifier.Public,
+                VisibilityModifier.Protected,
         ])
         sourceLink {
             localDirectory.set(file("src/main/java"))
