@@ -17,19 +17,20 @@ plugins {
 
 def getCommit = { boolean suppressDirty = false ->
     try {
-        def stdout = new ByteArrayOutputStream()
-        exec {
-            if (suppressDirty) {
-                commandLine 'git', 'describe', '--always'
-            } else {
-                commandLine 'git', 'describe', '--always', '--dirty'
-            }
-            standardOutput = stdout
+        def args = suppressDirty
+                ? ['git', 'describe', '--always']
+                : ['git', 'describe', '--always', '--dirty']
+        def result = providers.exec {
+            commandLine(args)
+            ignoreExitValue = true
         }
-        return stdout.toString().trim()
+        if (result.result.get().exitValue != 0) {
+            return null
+        }
+        return result.standardOutput.asText.get().trim()
     }
     catch (ignored) {
-        return null
+        return "unknown"
     }
 }
 
