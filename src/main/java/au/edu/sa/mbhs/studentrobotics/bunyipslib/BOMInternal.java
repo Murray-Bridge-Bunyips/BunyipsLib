@@ -17,8 +17,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
  */
 public abstract class BOMInternal extends LinearOpMode {
     // Override fields that will be supplemented by BunyipsOpMode
-    // This interop problem will probably be fixed in Kotlin v2.0.0, but for now we need to do this so we can override Java fields from superclasses.
-    // https://youtrack.jetbrains.com/issue/KT-55017/Prioritize-Kotlin-property-from-derived-class-over-Java-field-from-base-class
+    // We need to do this so we can override Java fields from superclasses.
     private final Gamepad gamepad1 = null;
     private final Gamepad gamepad2 = null;
     private final Telemetry telemetry = null;
