@@ -1,8 +1,5 @@
 // BunyipsLib Gradle configuration
 
-import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.gradle.DokkaTask
-
 plugins {
     id 'com.android.library' apply false
     id 'org.jetbrains.dokka'
@@ -80,33 +77,33 @@ android {
     namespace = 'au.edu.sa.mbhs.studentrobotics.bunyipslib'
 }
 
-tasks.dokkaHtml.configure {
-    outputDirectory.set(file("./docs"))
-    moduleVersion.set("v" + project.version + "-master-" + getCommit(true))
 
-    dokkaSourceSets {
-        configureEach {
-            displayName.set("BunyipsLib")
-            jdkVersion.set(8)
-            documentedVisibilities.set(
-                    [
-                            DokkaConfiguration.Visibility.PUBLIC,
-                            DokkaConfiguration.Visibility.PROTECTED,
-                    ]
-            )
+dokka {
+    moduleVersion.set("v" + project.version + "-master-" + getCommit(true))
+    dokkaPublications.html {
+        outputDirectory.set(file("./docs"))
+    }
+    dokkaSourceSets.configureEach {
+        moduleName.set("BunyipsLib")
+        jdkVersion.set(8)
+        documentedVisibilities.set([
+                DokkaVisibility.PUBLIC,
+                DokkaVisibility.PROTECTED,
+        ])
+        sourceLink {
+            localDirectory.set(file("src/main/java"))
+            remoteUrl("https://github.com/Murray-Bridge-Bunyips/BunyipsLib/blob/${getCommit(true)}/src/main/java")
+            remoteLineSuffix.set("#L")
         }
     }
-}
-
-tasks.withType(DokkaTask.class).configureEach {
-    String dokkaBaseConfiguration = """
-    {
-      "customAssets": ["${file("docs/custom/logo-icon.svg")}", "${file("docs/custom/homepage.svg")}"],
-      "separateInheritedMembers": true,
-      "footerMessage": "© 2026 Lucas Bubner, Murray Bridge High School Student Robotics Club",
-      "homepageLink": "https://github.com/Murray-Bridge-Bunyips/BunyipsLib"
+    pluginsConfiguration.html {
+        customAssets.from(
+                file("docs/custom/logo-icon.svg"),
+                file("docs/custom/homepage.svg")
+        )
+        separateInheritedMembers.set(true)
+        footerMessage.set("© 2026 Lucas Bubner, Murray Bridge High School Student Robotics Club")
+        homepageLink.set("https://github.com/Murray-Bridge-Bunyips/BunyipsLib")
     }
-    """
-    pluginsMapConfiguration.set(["org.jetbrains.dokka.base.DokkaBase": dokkaBaseConfiguration])
 }
 

@@ -285,6 +285,14 @@ public class ServoEx extends ServoImpl implements PwmControl {
     }
 
     /**
+     * Gets the pulse width for this particular servo (in microseconds)
+     */
+    @Override
+    public double getPulseWidth() {
+        return ((ServoControllerEx) getController()).getPulseWidth(getPortNumber());
+    }
+
+    /**
      * Sets the pulse width for this particular servo (in microseconds)
      *
      * @param usWidth the width in microseconds
@@ -292,13 +300,5 @@ public class ServoEx extends ServoImpl implements PwmControl {
     @Override
     public void setPulseWidth(double usWidth) {
         ((ServoControllerEx) getController()).setPulseWidth(getPortNumber(), usWidth);
-    }
-
-    /**
-     * Gets the pulse width for this particular servo (in microseconds)
-     */
-    @Override
-    public double getPulseWidth() {
-        return ((ServoControllerEx) getController()).getPulseWidth(getPortNumber());
     }
 }
