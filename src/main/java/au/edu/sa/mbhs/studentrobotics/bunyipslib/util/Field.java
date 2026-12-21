@@ -57,7 +57,7 @@ public final class Field {
             @NonNull
             @Override
             public AprilTagLibrary getAprilTagLibrary() {
-                return AprilTagGameDatabase.getBiobuzzTagLibrary();
+                return AprilTagGameDatabase.getBioBuzzTagLibrary();
             }
         },
 
