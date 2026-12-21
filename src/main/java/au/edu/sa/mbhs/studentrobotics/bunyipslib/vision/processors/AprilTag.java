@@ -28,6 +28,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Distance;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Measure;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.Processor;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.data.AprilTagData;
+import kotlin.NotImplementedError;
 
 /**
  * AprilTag Detection Processor
@@ -96,22 +97,24 @@ public class AprilTag extends Processor<AprilTagData> {
 
     @Override
     protected void update() {
-        List<AprilTagDetection> detections = instance.getDetections();
-        for (AprilTagDetection detection : detections) {
-            // Need to wrap the AprilTagDetection in an extension of VisionData for consistency
-            data.add(new AprilTagData(
-                    detection.id,
-                    detection.hamming,
-                    detection.decisionMargin,
-                    detection.center,
-                    Arrays.asList(detection.corners),
-                    Optional.ofNullable(detection.metadata),
-                    Optional.ofNullable(detection.ftcPose),
-                    Optional.ofNullable(detection.robotPose),
-                    Optional.ofNullable(detection.rawPose),
-                    detection.frameAcquisitionNanoTime
-            ));
-        }
+        // TODO
+        throw new NotImplementedError("Currently stubbed - implementation for SDK v12.0 pending");
+//        List<AprilTagDetection> detections = instance.getDetections();
+//        for (AprilTagDetection detection : detections) {
+//            // Need to wrap the AprilTagDetection in an extension of VisionData for consistency
+//            data.add(new AprilTagData(
+//                    detection.id,
+//                    detection.hamming,
+//                    detection.decisionMargin,
+//                    detection.center,
+//                    Arrays.asList(detection.corners),
+//                    Optional.ofNullable(detection.metadata),
+//                    Optional.ofNullable(detection.ftcPose),
+//                    Optional.ofNullable(detection.robotPose),
+//                    Optional.ofNullable(detection.rawPose),
+//                    detection.frameAcquisitionNanoTime
+//            ));
+//        }
     }
 
     // Untouched methods to be handled by the AprilTagProcessor
