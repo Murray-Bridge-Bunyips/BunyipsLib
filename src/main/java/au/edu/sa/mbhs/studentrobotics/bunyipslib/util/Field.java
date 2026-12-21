@@ -35,6 +35,33 @@ public final class Field {
      */
     public enum Season {
         /**
+         * 2026-2027 season field.
+         */
+        BIOBUZZ {
+            @NonNull
+            @Override
+            public List<Rect> getRestrictedAreas() {
+                return Arrays.asList(
+                        // Red Hive barrier
+                        new Rect(new Vector2d(20, -25), new Vector2d(-20, -23), Inches),
+                        // Blue Hive barrier
+                        new Rect(new Vector2d(20, 25), new Vector2d(-20, 23), Inches),
+                        // Flowers travelling CW from Red Alliance wall
+                        new Rect(new Vector2d(27, -72), new Vector2d(21, -67), Inches),
+                        new Rect(new Vector2d(-72, -27), new Vector2d(-67, -21), Inches),
+                        new Rect(new Vector2d(-27, 67), new Vector2d(-21, 72), Inches),
+                        new Rect(new Vector2d(67, 21), new Vector2d(72, 27), Inches)
+                );
+            }
+
+            @NonNull
+            @Override
+            public AprilTagLibrary getAprilTagLibrary() {
+                return AprilTagGameDatabase.getBiobuzzTagLibrary();
+            }
+        },
+
+        /**
          * 2025-2026 season field.
          */
         DECODE {
