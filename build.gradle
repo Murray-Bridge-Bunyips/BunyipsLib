@@ -100,8 +100,8 @@ dokka {
     }
     pluginsConfiguration.html {
         customAssets.from(
-                file("docs/custom/logo-icon.svg"),
-                file("docs/custom/homepage.svg")
+                file("assets/docs/logo-icon.svg"),
+                file("assets/docs/homepage.svg")
         )
         separateInheritedMembers.set(true)
         footerMessage.set("© 2026 Lucas Bubner, Murray Bridge High School Student Robotics Club")
