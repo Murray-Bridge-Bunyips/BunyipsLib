@@ -25,7 +25,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.data.ContourData;
  * @author Lucas Bubner, 2024
  * @since 1.0.0-pre
  */
-public class AlignToContourTask extends FieldOrientableDriveTask {
+public class AlignToContourTask extends LegacyFieldOrientableDriverControls {
     /**
      * The tolerance for the R error to be considered at the setpoint.
      */

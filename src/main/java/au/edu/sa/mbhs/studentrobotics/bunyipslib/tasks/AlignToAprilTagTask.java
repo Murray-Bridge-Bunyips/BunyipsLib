@@ -35,7 +35,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.processors.AprilTag;
  * @author Lucas Bubner, 2024
  * @since 1.0.0-pre
  */
-public class AlignToAprilTagTask extends FieldOrientableDriveTask {
+public class AlignToAprilTagTask extends LegacyFieldOrientableDriverControls {
     /**
      * Tolerance for the R error to be considered at the setpoint.
      */

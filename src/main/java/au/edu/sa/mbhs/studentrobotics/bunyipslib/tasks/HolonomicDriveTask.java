@@ -5,23 +5,31 @@ import androidx.annotation.NonNull;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.BunyipsSubsystem;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Angle;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Measure;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.subsystems.drive.Moveable;
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.transforms.Controls;
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.util.Geometry;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.DriveTask;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.FieldOrientedControl;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.GamepadSticksControl;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.PassthroughControl;
 
 /**
  * Standard gamepad drive for all holonomic drivetrains.
  * This task is designed to be used as a default task, other tasks will override it.
+ * <p>
+ * This is a legacy construct from pre-BunyipsLib v9.0.0, refactored to use the current DriveTask component system.
  *
  * @author Lucas Bubner, 2024
  * @since 1.0.0-pre
  */
-public class HolonomicDriveTask extends FieldOrientableDriveTask {
-    private final Supplier<PoseVelocity2d> vel;
-
+public class HolonomicDriveTask extends DriveTask implements LegacyFieldOrientableDriverControls {
+    private final FieldOrientedControl fieldCentric;
+    private BooleanSupplier fcEnabled = () -> false;
+    
     /**
      * Constructor for HolonomicDriveTask.
      *
@@ -31,11 +39,11 @@ public class HolonomicDriveTask extends FieldOrientableDriveTask {
      *                            if possible.
      */
     public HolonomicDriveTask(@NonNull Supplier<PoseVelocity2d> targetVecNormalised, @NonNull Moveable drive) {
-        super.drive = drive;
-        if (drive instanceof BunyipsSubsystem)
-            on((BunyipsSubsystem) drive, false);
-        vel = targetVecNormalised;
-        named("Holonomic Control");
+        super(drive);
+        fieldCentric = new FieldOrientedControl(() ->
+                Objects.requireNonNull(drive.getPose(), "A non-null localizer is required for field-centric controls.").heading);
+        addComponent(new PassthroughControl(targetVecNormalised));
+        addComponent(fieldCentric, fcEnabled);
     }
 
     /**
@@ -48,16 +56,27 @@ public class HolonomicDriveTask extends FieldOrientableDriveTask {
      *               if possible.
      */
     public HolonomicDriveTask(@NonNull Gamepad driver, @NonNull Moveable drive) {
-        this(() -> Controls.vel(driver.left_stick_x, driver.left_stick_y, driver.right_stick_x), drive);
+        super(drive);
+        fieldCentric = new FieldOrientedControl(() ->
+                Objects.requireNonNull(drive.getPose(), "A non-null localizer is required for field-centric controls.").heading);
+        addComponent(new GamepadSticksControl(driver));
+        addComponent(fieldCentric, fcEnabled);
+    }
+
+    @NonNull
+    @Override
+    public LegacyFieldOrientableDriverControls withFieldCentric(@NonNull BooleanSupplier enabled) {
+        fcEnabled = enabled;
+        return this;
     }
 
     @Override
-    protected void periodic() {
-        drive.setPower(applyOrientation(vel.get()));
+    public void setFieldCentricOffset(@NonNull Measure<Angle> fcOffset) {
+        fieldCentric.setFieldCentricOffset(fcOffset);
     }
 
     @Override
-    protected void onFinish() {
-        drive.setPower(Geometry.zeroVel());
+    public void resetFieldCentricOrigin() {
+        fieldCentric.resetFieldCentricOrigin();
     }
 }

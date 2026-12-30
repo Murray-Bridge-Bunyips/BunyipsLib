@@ -117,7 +117,7 @@ public class SimpleTankDrive extends BunyipsSubsystem implements Moveable {
         }
 
         TankKinematics.WheelVelocities<Time> wheelVels = new TankKinematics(2)
-                .inverse(PoseVelocity2dDual.constant(target, 1));
+                .inverse(PoseVelocity2dDual.constant(Geometry.zeroY(target), 1));
 
         double maxPowerMag = 1;
         for (DualNum<Time> power : wheelVels.all()) {

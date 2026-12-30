@@ -238,7 +238,7 @@ public class TankDrive extends BunyipsSubsystem implements RoadRunnerDrive {
     @Override
     public void setPower(@NonNull PoseVelocity2d target) {
         TankKinematics.WheelVelocities<Time> wheelVels = new TankKinematics(2)
-                .inverse(PoseVelocity2dDual.constant(target, 1));
+                .inverse(PoseVelocity2dDual.constant(Geometry.zeroY(target), 1));
 
         double maxPowerMag = 1;
         for (DualNum<Time> power : wheelVels.all()) {

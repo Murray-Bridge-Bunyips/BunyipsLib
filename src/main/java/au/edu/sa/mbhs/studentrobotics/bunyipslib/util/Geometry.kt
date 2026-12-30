@@ -87,6 +87,40 @@ object Geometry {
     }
 
     /**
+     * Zeroes out the horizontal (y) component of a [PoseVelocity2d].
+     * 
+     * This is used for differential drives to ignore input among the lateral axis.
+     * 
+     * @param vel the pose velocity
+     * @return a new pose velocity with a zeroed y component.
+     */
+    @JvmStatic
+    fun zeroY(vel: PoseVelocity2d): PoseVelocity2d {
+        return PoseVelocity2d(Vector2d(vel.linearVel.x, 0.0), vel.angVel)
+    }
+    
+    /**
+     * Adds two [PoseVelocity2d] instances by their vector and rotation component.
+     * 
+     * @param v1 the first pose velocity (vec1, h1)
+     * @param v2 the second pose velocity (vec2, h2)
+     * @return v1 + v2, (vec1 + vec2, h1 + h2)
+    */
+    @JvmStatic
+    fun addVel(v1: PoseVelocity2d, v2: PoseVelocity2d) = v1 + v2
+
+    /**
+     * Adds two [PoseVelocity2d] instances by their vector and rotation component.
+     * 
+     * @param this the first pose velocity (vec1, h1)
+     * @param v2 the second pose velocity (vec2, h2)
+     * @return v1 + v2, (vec1 + vec2, h1 + h2)
+     */
+    operator fun PoseVelocity2d.plus(v2: PoseVelocity2d): PoseVelocity2d {
+        return PoseVelocity2d(this.linearVel + v2.linearVel, this.angVel + v2.angVel)
+    }
+
+    /**
      * Create a vector in the desired units to be converted to a conventional Inches unit.
      *
      * @param unit  the unit of both the x and y values

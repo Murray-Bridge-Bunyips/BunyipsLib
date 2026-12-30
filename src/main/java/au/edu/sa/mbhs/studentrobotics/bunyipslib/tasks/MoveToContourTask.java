@@ -25,7 +25,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.data.ContourData;
  * @author Lucas Bubner, 2024
  * @since 1.0.0-pre
  */
-public class MoveToContourTask extends FieldOrientableDriveTask {
+public class MoveToContourTask extends LegacyFieldOrientableDriverControls {
     /**
      * The tolerance of the X controller for Auto.
      */
