@@ -15,7 +15,7 @@ import dev.frozenmilk.util.modifier.Modifier;
  * <p>
  * This component binds left stick y to forward/backward, left stick x to left/right (for holonomic drives), and
  * right stick x for +CW rotation.
- * 
+ *
  * @author Lucas Bubner, 2027
  * @since 9.0.0
  */
@@ -24,7 +24,7 @@ public class GamepadSticksControl implements Modifier<PoseVelocity2d> {
 
     /**
      * Constructs a new GamepadSticksControl.
-     * 
+     *
      * @param gamepad the gamepad to use for lsx, lsy, and rsx bindings
      */
     public GamepadSticksControl(@NonNull Gamepad gamepad) {
@@ -36,7 +36,7 @@ public class GamepadSticksControl implements Modifier<PoseVelocity2d> {
     public PoseVelocity2d modify(@NonNull PoseVelocity2d acc) {
         return Geometry.addVel(acc, Controls.vel(gamepad.left_stick_x, gamepad.left_stick_y, gamepad.right_stick_x));
     }
-    
+
     @NonNull
     @Override
     public String toString() {

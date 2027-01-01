@@ -15,7 +15,7 @@ import dev.frozenmilk.util.modifier.Modifier;
  * This class exists to allow transformation of previously {@link Supplier}-driven instances of {@link PoseVelocity2d}
  * to be used as passthrough control for a drive. This class allows the addition of this input to the final
  * vector under the modern component system.
- * 
+ *
  * @author Lucas Bubner, 2027
  * @since 9.0.0
  */
@@ -24,18 +24,19 @@ public class PassthroughControl implements Modifier<PoseVelocity2d> {
 
     /**
      * Constructs a new PassthroughControl.
-     * 
+     *
      * @param vel the velocity vector (normalised from -1 to 1) command input to add to the final drive output.
      */
     public PassthroughControl(@NonNull Supplier<PoseVelocity2d> vel) {
         this.vel = vel;
     }
-    
+
+    @NonNull
     @Override
     public PoseVelocity2d modify(@NonNull PoseVelocity2d acc) {
         return Geometry.addVel(acc, vel.get());
     }
-    
+
     @NonNull
     @Override
     public String toString() {

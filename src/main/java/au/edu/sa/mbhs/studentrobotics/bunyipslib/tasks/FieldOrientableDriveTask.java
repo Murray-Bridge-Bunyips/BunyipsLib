@@ -42,7 +42,7 @@ public abstract class FieldOrientableDriveTask extends DriveTask {
      * components list via {@link #addComponent(Modifier, BooleanSupplier)}. This <b>must</b> be done by the implementing
      * class and in an appropriate order with respect to user and automated vector inputs. The protected {@link #fcEnabled}
      * and public {@link #fieldCentric} objects are exposed to allow this.
-     * 
+     *
      * @param drive the drive instance to use for pose information. Must be holonomic and have a localizer.
      */
     protected FieldOrientableDriveTask(@NonNull Moveable drive) {
@@ -50,7 +50,7 @@ public abstract class FieldOrientableDriveTask extends DriveTask {
         fieldCentric = new FieldOrientedControl(() ->
                 Objects.requireNonNull(drive.getPose(), "A non-null localizer is required for field-centric controls.").heading);
     }
-    
+
     /**
      * Whether to activate field-centric controls.
      * <p>

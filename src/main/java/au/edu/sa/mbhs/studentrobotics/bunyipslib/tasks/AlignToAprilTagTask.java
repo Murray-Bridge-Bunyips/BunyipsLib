@@ -11,22 +11,18 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.function.Supplier;
 
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.BunyipsSubsystem;
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.Mathf;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.control.SystemController;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.control.pid.PDController;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.control.pid.PIDFController;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Angle;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.external.units.Measure;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.subsystems.drive.Moveable;
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.transforms.Controls;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.AprilTagAlignmentControl;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.GamepadSticksControl;
+import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.PassthroughControl;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.util.Dashboard;
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.util.Geometry;
-import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.data.AprilTagData;
 import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.processors.AprilTag;
 
 /**
@@ -50,12 +46,12 @@ public class AlignToAprilTagTask extends FieldOrientableDriveTask {
     @NonNull
     public static PIDFController DEFAULT_CONTROLLER = new PDController(0.1, 0.0001);
 
-    private final AprilTag at;
-    private final Supplier<PoseVelocity2d> vel;
+    /**
+     * Raw underlying {@link AprilTagAlignmentControl} object controlling the AprilTag alignment drive component.
+     */
+    public final AprilTagAlignmentControl aprilTagAlignment;
 
-    private double targetBearingDeg = 0.0;
-    private SystemController controller;
-    private Double bearingDeg;
+    private final boolean isAuto;
 
     /**
      * Autonomous constructor.
@@ -77,19 +73,19 @@ public class AlignToAprilTagTask extends FieldOrientableDriveTask {
      * @param targetTag   the tag to align to, -1 for any tag
      */
     public AlignToAprilTagTask(@Nullable Supplier<PoseVelocity2d> passthrough, @NonNull Moveable drive, @NonNull AprilTag at, int targetTag) {
-        super.drive = drive;
-        if (drive instanceof BunyipsSubsystem)
-            on((BunyipsSubsystem) drive, false);
-        this.at = at;
-        TARGET_TAG = targetTag;
-        vel = passthrough;
-        controller = DEFAULT_CONTROLLER;
-        named("Align To AprilTag");
+        super(drive);
+        aprilTagAlignment = new AprilTagAlignmentControl(at, DEFAULT_CONTROLLER, targetTag);
+        isAuto = passthrough == null;
+        if (passthrough != null) {
+            addComponent(new PassthroughControl(passthrough));
+            addComponent(fieldCentric, fcEnabled);
+        }
+        addComponent(aprilTagAlignment);
         Dashboard.enableConfig(getClass());
     }
 
     /**
-     * Constructor for AlignToAprilTagTask using a default Mecanum binding.
+     * Constructor for AlignToAprilTagTask using a gamepad sticks binding.
      *
      * @param driver    The gamepad to use for driving
      * @param drive     the drivetrain to use, which may be a BunyipsSubsystem that will auto-attach
@@ -97,7 +93,13 @@ public class AlignToAprilTagTask extends FieldOrientableDriveTask {
      * @param targetTag The tag to align to, -1 for any tag
      */
     public AlignToAprilTagTask(@NonNull Gamepad driver, @NonNull Moveable drive, @NonNull AprilTag at, int targetTag) {
-        this(() -> Controls.vel(driver.left_stick_x, driver.left_stick_y, driver.right_stick_x), drive, at, targetTag);
+        super(drive);
+        isAuto = false;
+        aprilTagAlignment = new AprilTagAlignmentControl(at, DEFAULT_CONTROLLER, targetTag);
+        addComponent(new GamepadSticksControl(driver));
+        addComponent(fieldCentric, fcEnabled);
+        addComponent(aprilTagAlignment);
+        Dashboard.enableConfig(getClass());
     }
 
     /**
@@ -116,7 +118,7 @@ public class AlignToAprilTagTask extends FieldOrientableDriveTask {
      */
     @NonNull
     public AlignToAprilTagTask withBearingTarget(@NonNull Measure<Angle> bearing) {
-        targetBearingDeg = bearing.in(Degrees);
+        aprilTagAlignment.setBearingTarget(bearing);
         return this;
     }
 
@@ -128,44 +130,21 @@ public class AlignToAprilTagTask extends FieldOrientableDriveTask {
      */
     @NonNull
     public AlignToAprilTagTask withRController(@NonNull SystemController r) {
-        controller = r;
+        aprilTagAlignment.setRController(r);
         return this;
     }
 
     @Override
-    protected void init() {
-        bearingDeg = null;
-        if (!at.isAttached())
-            throw new RuntimeException("Vision processor was initialised without being attached to the vision system");
-    }
-
-    @Override
     protected void periodic() {
-        PoseVelocity2d vel = Geometry.zeroVel();
-        if (this.vel != null)
-            vel = applyOrientation(this.vel.get());
+        aprilTagAlignment.setAlignmentTolerance(Degrees.of(R_TOLERANCE));
+        aprilTagAlignment.setTargetTagId(TARGET_TAG);
 
-        List<AprilTagData> data = at.getData();
-
-        Optional<AprilTagData> target = data.stream().filter(t -> TARGET_TAG == -1 || t.getId() == TARGET_TAG).findFirst();
-
-        if (target.isEmpty() || !target.get().isInLibrary()) {
-            drive.setPower(vel);
-            return;
-        }
-
-        assert target.get().getFtcPose().isPresent() && target.get().getMetadata().isPresent();
-        bearingDeg = target.get().getFtcPose().get().bearing;
-        drive.setPower(new PoseVelocity2d(
-                vel.linearVel,
-                -controller.calculate(bearingDeg, targetBearingDeg)
-        ));
+        super.periodic();
 
         Pose2d poseEstimate = drive.getPose();
-        if (poseEstimate == null)
-            throw new IllegalStateException("A drive localizer must be present to use AlignToAprilTagTask!");
-        VectorF point = target.get().getMetadata().get().fieldPosition;
-
+        VectorF point = aprilTagAlignment.getCurrentTargetPosition();
+        if (poseEstimate == null || point == null)
+            return;
         dashboard.fieldOverlay().setStroke("#dd2c00")
                 .strokeCircle(point.get(0), point.get(1), 2)
                 .setStroke("#b89eff")
@@ -177,11 +156,6 @@ public class AlignToAprilTagTask extends FieldOrientableDriveTask {
 
     @Override
     protected boolean isTaskFinished() {
-        return vel == null && bearingDeg != null && Mathf.isNear(bearingDeg, 0, R_TOLERANCE);
-    }
-
-    @Override
-    protected void onFinish() {
-        drive.setPower(Geometry.zeroVel());
+        return isAuto && aprilTagAlignment.isAligned();
     }
 }

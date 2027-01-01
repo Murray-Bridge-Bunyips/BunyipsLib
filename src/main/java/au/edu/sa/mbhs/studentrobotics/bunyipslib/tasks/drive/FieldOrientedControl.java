@@ -23,7 +23,7 @@ import dev.frozenmilk.util.modifier.Modifier;
  * <p>
  * This component <b>MUST</b> only be used on a drive instance that is able to supply heading information, such as
  * one with an appropriately tuned {@link Localizer}.
- * 
+ *
  * @author Lucas Bubner, 2027
  * @since 9.0.0
  */
@@ -33,13 +33,14 @@ public class FieldOrientedControl implements Modifier<PoseVelocity2d> {
 
     /**
      * Constructs a new FieldOrientedControl.
-     * 
+     *
      * @param heading a supplier providing the current live robot heading
      */
     public FieldOrientedControl(@NonNull Supplier<Rotation2d> heading) {
         this.heading = heading;
     }
 
+    @NonNull
     @Override
     public PoseVelocity2d modify(PoseVelocity2d acc) {
         return heading.get().inverse().times(fcOffset).times(acc);
@@ -47,7 +48,6 @@ public class FieldOrientedControl implements Modifier<PoseVelocity2d> {
 
     /**
      * Sets an angle to use as the origin for Field-Centric driving.
-     * Only effective while field centric is active.
      *
      * @param fcOffset the offset angle (usually the current robot heading) to add to the vector heading rotation
      */
@@ -59,7 +59,6 @@ public class FieldOrientedControl implements Modifier<PoseVelocity2d> {
      * Sets the origin angle for Field-Centric driving to the current drive pose of the robot (effectively resetting the offset).
      * <p>
      * This is the most common use case for resetting the offset of FC operations.
-     * Only effective while field centric is active.
      */
     public void resetOrigin() {
         fcOffset = heading.get();
