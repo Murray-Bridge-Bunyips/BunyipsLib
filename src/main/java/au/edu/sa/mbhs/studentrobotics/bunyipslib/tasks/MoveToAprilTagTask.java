@@ -37,7 +37,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.vision.processors.AprilTag;
  * @author Lucas Bubner, 2024
  * @since 1.0.0-pre
  */
-public class MoveToAprilTagTask extends LegacyFieldOrientableDriverControls {
+public class MoveToAprilTagTask extends FieldOrientableDriveTask {
     /**
      * The desired distance from the tag.
      */

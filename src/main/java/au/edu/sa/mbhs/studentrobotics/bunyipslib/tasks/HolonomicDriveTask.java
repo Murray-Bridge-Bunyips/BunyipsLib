@@ -21,15 +21,13 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.tasks.drive.PassthroughControl;
  * Standard gamepad drive for all holonomic drivetrains.
  * This task is designed to be used as a default task, other tasks will override it.
  * <p>
- * This is a legacy construct from pre-BunyipsLib v9.0.0, refactored to use the current DriveTask component system.
+ * This is a construct from pre-BunyipsLib v9.0.0 refactored to use the current DriveTask component system for compatibility.
+ * Future programmer use should consider interfacing directly with the {@link DriveTask} and component system of BunyipsLib v9.0.0.
  *
  * @author Lucas Bubner, 2024
  * @since 1.0.0-pre
  */
-public class HolonomicDriveTask extends DriveTask implements LegacyFieldOrientableDriverControls {
-    private final FieldOrientedControl fieldCentric;
-    private BooleanSupplier fcEnabled = () -> false;
-    
+public class HolonomicDriveTask extends FieldOrientableDriveTask {
     /**
      * Constructor for HolonomicDriveTask.
      *
@@ -40,8 +38,6 @@ public class HolonomicDriveTask extends DriveTask implements LegacyFieldOrientab
      */
     public HolonomicDriveTask(@NonNull Supplier<PoseVelocity2d> targetVecNormalised, @NonNull Moveable drive) {
         super(drive);
-        fieldCentric = new FieldOrientedControl(() ->
-                Objects.requireNonNull(drive.getPose(), "A non-null localizer is required for field-centric controls.").heading);
         addComponent(new PassthroughControl(targetVecNormalised));
         addComponent(fieldCentric, fcEnabled);
     }
@@ -57,26 +53,7 @@ public class HolonomicDriveTask extends DriveTask implements LegacyFieldOrientab
      */
     public HolonomicDriveTask(@NonNull Gamepad driver, @NonNull Moveable drive) {
         super(drive);
-        fieldCentric = new FieldOrientedControl(() ->
-                Objects.requireNonNull(drive.getPose(), "A non-null localizer is required for field-centric controls.").heading);
         addComponent(new GamepadSticksControl(driver));
         addComponent(fieldCentric, fcEnabled);
-    }
-
-    @NonNull
-    @Override
-    public LegacyFieldOrientableDriverControls withFieldCentric(@NonNull BooleanSupplier enabled) {
-        fcEnabled = enabled;
-        return this;
-    }
-
-    @Override
-    public void setFieldCentricOffset(@NonNull Measure<Angle> fcOffset) {
-        fieldCentric.setFieldCentricOffset(fcOffset);
-    }
-
-    @Override
-    public void resetFieldCentricOrigin() {
-        fieldCentric.resetFieldCentricOrigin();
     }
 }

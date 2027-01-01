@@ -51,7 +51,7 @@ public class FieldOrientedControl implements Modifier<PoseVelocity2d> {
      *
      * @param fcOffset the offset angle (usually the current robot heading) to add to the vector heading rotation
      */
-    public void setFieldCentricOffset(@NonNull Measure<Angle> fcOffset) {
+    public void setOffset(@NonNull Measure<Angle> fcOffset) {
         this.fcOffset = Rotation2d.exp(fcOffset.in(Radians));
     }
 
@@ -61,7 +61,7 @@ public class FieldOrientedControl implements Modifier<PoseVelocity2d> {
      * This is the most common use case for resetting the offset of FC operations.
      * Only effective while field centric is active.
      */
-    public void resetFieldCentricOrigin() {
+    public void resetOrigin() {
         fcOffset = heading.get();
     }
 

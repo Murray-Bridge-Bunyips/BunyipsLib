@@ -32,7 +32,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.util.Geometry;
  * @author Lucas Bubner, 2026
  * @since 8.2.0
  */
-public class BlockableAreaDriveTask extends LegacyFieldOrientableDriverControls {
+public class BlockableAreaDriveTask extends FieldOrientableDriveTask {
     private final Supplier<PoseVelocity2d> vel;
     private final ArrayList<Pair<Vector2d, Double>> blockableAreas = new ArrayList<>();
     private UnaryFunction pushScaling = x -> 12 * x * x;

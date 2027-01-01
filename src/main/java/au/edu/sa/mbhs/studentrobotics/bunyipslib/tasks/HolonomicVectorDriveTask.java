@@ -51,7 +51,7 @@ import au.edu.sa.mbhs.studentrobotics.bunyipslib.util.Geometry;
  * @author Lucas Bubner, 2024
  * @since 4.0.0
  */
-public class HolonomicVectorDriveTask extends LegacyFieldOrientableDriverControls {
+public class HolonomicVectorDriveTask extends FieldOrientableDriveTask {
     /**
      * Default controller to use for the x (forward) axis.
      */
